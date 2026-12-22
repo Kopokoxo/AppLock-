@@ -1,0 +1,115 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Read app version
+        id: version
+        run: |
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts)
+          echo "name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION_NAME}-b${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=KunciApp-v${VERSION_NAME}-b${VERSION_CODE}.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare release signing keystore
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          SECRET_STORE_PW: ${{ secrets.STORE_PASSWORD }}
+          SECRET_KEY_PW: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KEYSTORE_FILE="$RUNNER_TEMP/my-upload-key.jks"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$SECRET_STORE_PW" ] && [ -n "$SECRET_KEY_PW" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_FILE"
+            echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=$SECRET_STORE_PW" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$SECRET_KEY_PW" >> "$GITHUB_ENV"
+            echo "mode=custom" >> "$GITHUB_OUTPUT"
+          else
+            RAND_PW=$(openssl rand -hex 16)
+            echo "::add-mask::$RAND_PW"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_FILE" \
+              -alias upload \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 3650 \
+              -storepass "$RAND_PW" \
+              -keypass "$RAND_PW" \
+              -dname "CN=KunciApp,O=Local,C=ID"
+            echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=$RAND_PW" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$RAND_PW" >> "$GITHUB_ENV"
+            echo "mode=ephemeral" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build minified release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Rename APK and measure size
+        id: artifact
+        run: |
+          SRC="app/build/outputs/apk/release/app-release.apk"
+          DEST="app/build/outputs/apk/release/${{ steps.version.outputs.apk_name }}"
+          mv "$SRC" "$DEST"
+          SIZE_BYTES=$(stat -c%s "$DEST")
+          SIZE_KB=$(awk "BEGIN {printf \"%.0f\", $SIZE_BYTES / 1024}")
+          SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $SIZE_BYTES / 1048576}")
+          echo "path=$DEST" >> "$GITHUB_OUTPUT"
+          echo "size_kb=$SIZE_KB" >> "$GITHUB_OUTPUT"
+          echo "size_mb=$SIZE_MB" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.version.outputs.apk_name }}
+          path: ${{ steps.artifact.outputs.path }}
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: KunciApp v${{ steps.version.outputs.name }} (Build ${{ steps.version.outputs.code }})
+          make_latest: "true"
+          files: ${{ steps.artifact.outputs.path }}
+          body: |
+            ### KunciApp v${{ steps.version.outputs.name }} (Build ${{ steps.version.outputs.code }})
+
+            - **File**: `${{ steps.version.outputs.apk_name }}`
+            - **Ukuran**: **${{ steps.artifact.outputs.size_kb }} KB** (${{ steps.artifact.outputs.size_mb }} MB)
+            - **Mode**: Release (R8 minify & shrink resources)
+            - **Arsitektur**: Android XML/View murni (ringan RAM, tanpa Compose/Material 3)
+
+            Unduh file `.apk` di bagian **Assets** di bawah untuk langsung dipasang di Android.

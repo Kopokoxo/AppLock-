@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kunci_bg">#FF131314</color>
+    <color name="kunci_surface">#FF1B1B1D</color>
+    <color name="kunci_surface_container">#FF212224</color>
+    <color name="kunci_key_bg">#FF2A2B2E</color>
+    <color name="kunci_primary">#FFA8C7FA</color>
+    <color name="kunci_on_surface">#FFE3E3E3</color>
+    <color name="kunci_on_surface_variant">#FFC4C7C5</color>
+    <color name="kunci_divider">#FF333538</color>
+    <color name="kunci_banner_bg">#FF3A2F10</color>
+    <color name="kunci_on_banner">#FFFCE8B2</color>
+    <color name="kunci_error">#FFF2B8B5</color>
+    <color name="kunci_ripple">#33A8C7FA</color>
+    <color name="kunci_ripple_neutral">#28FFFFFF</color>
+</resources>

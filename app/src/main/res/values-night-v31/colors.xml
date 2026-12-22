@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kunci_bg">@android:color/system_neutral1_900</color>
+    <color name="kunci_surface">@android:color/system_neutral1_800</color>
+    <color name="kunci_surface_container">@android:color/system_neutral1_800</color>
+    <color name="kunci_key_bg">@android:color/system_neutral2_800</color>
+    <color name="kunci_primary">@android:color/system_accent1_200</color>
+    <color name="kunci_on_surface">@android:color/system_neutral1_50</color>
+    <color name="kunci_on_surface_variant">@android:color/system_neutral2_200</color>
+    <color name="kunci_divider">@android:color/system_neutral2_800</color>
+    <color name="kunci_banner_bg">@android:color/system_accent2_800</color>
+    <color name="kunci_on_banner">@android:color/system_accent2_100</color>
+    <color name="kunci_error">#FFF2B8B5</color>
+    <color name="kunci_ripple">#33FFFFFF</color>
+    <color name="kunci_ripple_neutral">#28FFFFFF</color>
+</resources>

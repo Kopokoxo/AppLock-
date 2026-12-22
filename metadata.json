@@ -1,0 +1,6 @@
+{
+  "name": "KunciApp",
+  "description": "Pengunci aplikasi Android ringan dengan gaya AOSP, sidik jari, dan tema gelap.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

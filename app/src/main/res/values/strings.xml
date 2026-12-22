@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">KunciApp</string>
+    <string name="accessibility_service_label">Layanan KunciApp</string>
+    <string name="accessibility_service_description">Mendeteksi aplikasi yang dibuka untuk menampilkan layar kunci tanpa membaca isi layar.</string>
+
+    <string name="status_inactive_short">Aktifkan layanan aksesibilitas</string>
+    <string name="action_activate">Aktifkan</string>
+
+    <string name="search_apps_hint">Cari aplikasi…</string>
+    <string name="empty_search_title">Aplikasi tidak ditemukan</string>
+
+    <string name="pin_setup_title">Masukkan PIN</string>
+    <string name="pin_confirm_title">Ulangi PIN</string>
+    <string name="pin_mismatch_error">PIN tidak cocok.</string>
+    <string name="pin_wrong_error">PIN salah.</string>
+    <string name="pin_enter_prompt">Masukkan PIN</string>
+
+    <string name="reset_pin_title">Reset PIN</string>
+    <string name="reset_pin_message">Reset akan menghapus PIN saat ini dan membuka semua aplikasi terkunci.</string>
+    <string name="reset_pin_confirm">Reset</string>
+
+    <string name="biometric_prompt_title">Buka %1$s</string>
+    <string name="biometric_prompt_subtitle">Sentuh sensor sidik jari</string>
+    <string name="biometric_prompt_negative">Gunakan PIN</string>
+
+    <string name="disclosure_title">Aktifkan KunciApp</string>
+    <string name="disclosure_body">KunciApp hanya membaca nama paket aplikasi saat berpindah layar untuk menampilkan kunci pengaman. Tidak membaca isi layar dan tidak memakai akses internet.</string>
+    <string name="disclosure_cancel">Nanti</string>
+    <string name="disclosure_open_settings">Buka</string>
+
+    <string name="cd_clear_search">Hapus pencarian</string>
+    <string name="cd_backspace">Hapus digit terakhir</string>
+    <string name="cd_biometric_button">Buka dengan sidik jari</string>
+</resources>
