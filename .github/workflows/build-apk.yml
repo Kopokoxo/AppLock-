@@ -36,19 +36,9 @@ jobs:
             yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
             "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0" || true
           fi
-          # Fix AGP/runner naming mismatch between android-37 and android-37.0
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
           fi
-          echo "Installed platforms:"
-          ls -la "$SDK_ROOT/platforms" || true
-          echo "Installed build-tools:"
-          ls -la "$SDK_ROOT/build-tools" || true
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: wrapper
 
       - name: Read app version
         id: version
@@ -120,18 +110,27 @@ jobs:
           path: ${{ steps.artifact.outputs.path }}
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          name: KunciApp v${{ steps.version.outputs.name }} (Build ${{ steps.version.outputs.code }})
-          make_latest: "true"
-          files: ${{ steps.artifact.outputs.path }}
-          body: |
-            ### KunciApp v${{ steps.version.outputs.name }} (Build ${{ steps.version.outputs.code }})
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          TITLE: KunciApp v${{ steps.version.outputs.name }} (Build ${{ steps.version.outputs.code }})
+          APK_PATH: ${{ steps.artifact.outputs.path }}
+          APK_NAME: ${{ steps.version.outputs.apk_name }}
+          SIZE_KB: ${{ steps.artifact.outputs.size_kb }}
+          SIZE_MB: ${{ steps.artifact.outputs.size_mb }}
+        run: |
+          NOTES="### ${TITLE}
 
-            - **File**: `${{ steps.version.outputs.apk_name }}`
-            - **Ukuran**: **${{ steps.artifact.outputs.size_kb }} KB** (${{ steps.artifact.outputs.size_mb }} MB)
-            - **Mode**: Release (R8 minify & shrink resources)
-            - **Arsitektur**: Android XML/View murni (ringan RAM, tanpa Compose/Material 3)
+          - **File**: \`${APK_NAME}\`
+          - **Ukuran**: **${SIZE_KB} KB** (${SIZE_MB} MB)
+          - **Mode**: Release (R8 minify & shrink resources)
+          - **Arsitektur**: Android XML/View murni (ringan RAM, tanpa Compose/Material 3)
 
-            Unduh file `.apk` di bagian **Assets** di bawah untuk langsung dipasang di Android.
+          Unduh file \`.apk\` di bagian **Assets** di bawah untuk langsung dipasang di Android."
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" "$APK_PATH" --title "$TITLE" --notes "$NOTES" --latest
+          fi
