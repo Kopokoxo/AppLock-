@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">KunciApp</string>
-    <string name="accessibility_service_label">Layanan KunciApp</string>
+    <string name="accessibility_service_label">KunciApp</string>
+    <string name="accessibility_service_summary">Mendeteksi aplikasi yang dibuka untuk mengunci otomatis</string>
     <string name="accessibility_service_description">Mendeteksi aplikasi yang dibuka untuk menampilkan layar kunci tanpa membaca isi layar.</string>
 
     <string name="status_inactive_short">Aktifkan layanan aksesibilitas</string>
@@ -24,9 +25,10 @@
     <string name="biometric_prompt_negative">Gunakan PIN</string>
 
     <string name="disclosure_title">Aktifkan KunciApp</string>
-    <string name="disclosure_body">KunciApp hanya membaca nama paket aplikasi saat berpindah layar untuk menampilkan kunci pengaman. Tidak membaca isi layar dan tidak memakai akses internet.</string>
+    <string name="disclosure_body">1. Di halaman Aksesibilitas, buka menu “Aplikasi yang didownload” lalu pilih KunciApp.\n\n2. Jika tombol abu-abu atau muncul “Setelan dibatasi” (Android 14), ketuk Info Aplikasi di bawah → titik tiga (⋮) di kanan atas → Izinkan setelan yang dibatasi, lalu kembali ke Aksesibilitas.</string>
     <string name="disclosure_cancel">Nanti</string>
-    <string name="disclosure_open_settings">Buka</string>
+    <string name="disclosure_app_info">Info Aplikasi</string>
+    <string name="disclosure_open_settings">Aksesibilitas</string>
 
     <string name="cd_clear_search">Hapus pencarian</string>
     <string name="cd_backspace">Hapus digit terakhir</string>

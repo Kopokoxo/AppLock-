@@ -277,6 +277,9 @@ class MainActivity : Activity() {
             .setTitle(R.string.disclosure_title)
             .setMessage(R.string.disclosure_body)
             .setNegativeButton(R.string.disclosure_cancel, null)
+            .setNeutralButton(R.string.disclosure_app_info) { _, _ ->
+                SystemMetrics.openAppInfoSettings(this)
+            }
             .setPositiveButton(R.string.disclosure_open_settings) { _, _ ->
                 SystemMetrics.openAccessibilitySettings(this)
             }

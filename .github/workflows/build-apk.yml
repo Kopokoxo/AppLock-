@@ -26,17 +26,29 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Set up Android SDK API 37
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER=$(command -v sdkmanager || find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0" || true
+          fi
+          # Fix AGP/runner naming mismatch between android-37 and android-37.0
+          if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
+            ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
+          fi
+          echo "Installed platforms:"
+          ls -la "$SDK_ROOT/platforms" || true
+          echo "Installed build-tools:"
+          ls -la "$SDK_ROOT/build-tools" || true
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Accept Android SDK licenses & install API 37
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          SDKMANAGER=$(command -v sdkmanager || find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n 1)
-          if [ -n "$SDKMANAGER" ]; then
-            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-            "$SDKMANAGER" "platforms;android-37.0" "build-tools;36.0.0" || true
-          fi
+        with:
+          gradle-version: wrapper
 
       - name: Read app version
         id: version
@@ -63,7 +75,7 @@ jobs:
           else
             RAND_PW=$(openssl rand -hex 16)
             echo "::add-mask::$RAND_PW"
-            keytool -genkeypair -v \
+            keytool -genkeypair \
               -keystore "$KEYSTORE_FILE" \
               -alias upload \
               -keyalg RSA \
@@ -80,7 +92,7 @@ jobs:
       - name: Build minified release APK
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+          ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache --stacktrace
 
       - name: Prepare APK and measure size
         id: artifact
