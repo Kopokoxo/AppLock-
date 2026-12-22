@@ -22,4 +22,6 @@ APK versi terbaru otomatis di-build oleh GitHub Actions dan muncul di halaman **
 2. Push perubahan ke branch `main`.
 3. Rilis baru beserta file `KunciApp-v<versi>-b<build>.apk` akan muncul otomatis di tab **Releases**.
 
+HANYA UNTUK PEMAKAIAN SAYA SENDIRI !
+
 > **Catatan update di HP**: Agar APK rilis berikutnya bisa menimpa instalasi lama tanpa *uninstall*, tambahkan GitHub Secrets opsional `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, dan `KEY_PASSWORD` (dengan `keyAlias = upload`). Tanpa secret tersebut, workflow tetap berjalan otomatis membuat APK bertanda tangan baru.
